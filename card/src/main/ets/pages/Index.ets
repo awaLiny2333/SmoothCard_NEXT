@@ -9,9 +9,13 @@ struct Index {
   @State screen_width: number = 500;
   @State screen_height: number = 500;
   @State max_gen_size: number = 2;
+  private flipTimer: number = -1;
 
   onPageShow(): void {
-    setInterval(() => {
+    if (this.flipTimer !== -1) {
+      return
+    }
+    this.flipTimer = setInterval(() => {
       if (this.is_showing_back) {
         this.animation_progress += Math.min((1 - this.animation_progress) / 10, 0.018)
       } else {
@@ -20,6 +24,21 @@ struct Index {
       this.degree = this.animation_progress * 540
       this.gen_size = 1 + this.animation_progress * (this.max_gen_size - 1)
     }, 10)
+  }
+
+  onPageHide(): void {
+    this.stopFlipTimer()
+  }
+
+  aboutToDisappear(): void {
+    this.stopFlipTimer()
+  }
+
+  private stopFlipTimer(): void {
+    if (this.flipTimer !== -1) {
+      clearInterval(this.flipTimer)
+      this.flipTimer = -1
+    }
   }
 
   build() {
